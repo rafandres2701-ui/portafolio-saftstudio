@@ -165,10 +165,6 @@
     @media (max-width: 850px) { .sm-film { opacity: .4; } }
     @media (max-width: 600px) { .sm-film { opacity: .28; top: 0; } .sm-plane { transform: rotateY(38deg) rotateZ(-4deg); } .sm-wing.sm-right .sm-plane { transform: rotateY(-38deg) rotateZ(4deg); } }
 
-    /* Brillo que sigue al cursor por toda la página */
-    .sm-cursor-glow { position: fixed; left: 0; top: 0; width: 620px; height: 620px; margin: -310px 0 0 -310px; border-radius: 50%; pointer-events: none; z-index: -1;
-      background: radial-gradient(closest-side, rgba(21,154,240,.11), transparent); opacity: 0; transition: opacity .5s; will-change: transform; }
-    .sm-cursor-glow.sm-on { opacity: 1; }
 
     @media (prefers-reduced-motion: no-preference) {
       /* Luz ambiental que "respira" */
@@ -185,8 +181,8 @@
 
       .sm-film { animation: sm-fade 1.4s .35s ease both; }
 
-      /* Plan más popular: borde que late + destello */
-      #precios .blue-ring-glow { animation: sm-pulse 3.2s ease-in-out infinite; overflow: hidden; }
+      /* Plan más popular: borde que late + destello (solo tras terminar el reveal) */
+      #precios .blue-ring-glow:not(.sm-reveal) { animation: sm-pulse 3.2s ease-in-out infinite; }
       #precios .blue-ring-glow > a.bg-brand-500 { position: relative; overflow: hidden; }
       #precios .blue-ring-glow > a.bg-brand-500::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%;
         background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: sm-shine 2.8s ease-in-out infinite; }
@@ -225,7 +221,7 @@
       }
       :is([data-open-id], .card-hover)::after {
         content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 6; opacity: 0;
-        background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(56,182,255,.20), rgba(255,255,255,.05) 22%, transparent 50%);
+        background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,.07), transparent 48%);
         transition: opacity .35s ease;
       }
       :is([data-open-id], .card-hover).sm-tilting::after { opacity: 1; }
@@ -249,36 +245,27 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .sm-film, .sm-cursor-glow { display: none; }
+      .sm-film { display: none; }
     }
   </style>
   <!-- ===================== SAFT ACABADOS (CSS) ===================== -->
   <style id="saft-acabados-css">
-    /* FIX: el plan Premium quedaba invisible (su animación de pulso pisaba la de aparición) */
-    #precios .blue-ring-glow.sm-reveal.sm-in {
-      animation: sm-arrive .75s cubic-bezier(.18,.71,.22,1) var(--sm-delay, 0ms) both, sm-pulse 3.2s ease-in-out infinite;
-    }
-
     /* Selección real de texto en azul */
     ::selection { background: #159AF0; color: #fff; }
 
-    /* Palabras que se "seleccionan" en azul al pasar el cursor */
+    /* Palabras que se "seleccionan" en azul al pasar el cursor (limpio, sin resplandor) */
     .sm-hw { border-radius: .22em; transition: background-color .6s ease, color .6s ease, box-shadow .6s ease; }
     @media (hover: hover) and (pointer: fine) {
       .sm-hw:hover,
       .sm-w > span:hover {
         transition-duration: .06s;
-        background-color: rgba(21,154,240,.9);
+        background-color: #159AF0;
         color: #fff !important;
         -webkit-text-fill-color: #fff;
-        box-shadow: 0 0 0 .1em rgba(21,154,240,.9), 0 0 22px rgba(56,182,255,.55);
+        box-shadow: 0 0 0 .08em #159AF0;
       }
       .sm-w > span { border-radius: .12em; transition: background-color .6s ease, color .6s ease; }
     }
-
-    /* Estela de resplandor azul del cursor */
-    .sm-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; mix-blend-mode: screen; }
-    @media (prefers-reduced-motion: reduce) { .sm-trail { display: none; } }
   </style>
 </head>
 <body class="bg-grid antialiased selection:bg-brand-500/30 selection:text-white">
@@ -724,7 +711,7 @@
           </p>
         </div>
 
-        <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-6">
           <!-- Plan 1 -->
           <div class="flex flex-col justify-between rounded-3xl border border-white/10 bg-surface-850 p-7 card-hover">
             <div>
@@ -772,9 +759,9 @@
           </div>
 
           <!-- Plan 3 (Most Popular) -->
-          <div class="blue-ring-glow relative flex flex-col justify-between rounded-3xl bg-surface-850 p-7 card-hover">
-            <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-brand-500 px-4 py-1 text-[11px] font-extrabold tracking-wider text-white uppercase shadow-lg">
-              Más popular
+          <div class="blue-ring-glow relative flex flex-col justify-between rounded-3xl bg-surface-850 p-7 pt-8 card-hover">
+            <span class="no-hw absolute -top-4 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-500 px-4 py-1.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-lg shadow-brand-500/40 ring-4 ring-surface-950/90">
+              15% de descuento
             </span>
             <div>
               <h3 class="text-lg font-bold text-white">Paquete Premium</h3>
@@ -795,6 +782,37 @@
               class="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-400">
               Empezar ahora
             </a>
+          </div>
+        </div>
+
+        <!-- Payment Gateways -->
+        <div class="no-hw mt-10 flex flex-col items-center justify-between gap-5 rounded-3xl border border-white/10 bg-surface-850/90 px-6 py-5 sm:flex-row sm:px-8">
+          <div class="text-center sm:text-left">
+            <p class="text-xs font-bold tracking-widest text-brand-400 uppercase">Pasarelas de pago</p>
+            <p class="mt-1 text-sm text-slate-300">Pagos internacionales rápidos y seguros</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3.5">
+            <!-- PayPal -->
+            <div class="flex items-center gap-3 rounded-2xl border border-brand-500/25 bg-surface-900/90 px-5 py-3 shadow-sm">
+              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#0070BA" d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.768.768 0 0 1 .757-.646h6.472c2.15 0 3.726.447 4.68 1.328.9.832 1.244 2.04.996 3.504-.012.067-.025.134-.04.2-.568 2.913-2.502 4.39-5.75 4.39H9.94a.768.768 0 0 0-.758.647l-.92 5.838a.64.64 0 0 1-.633.541l-.553 1.815z"/>
+                <path fill="#38B6FF" d="M19.04 7.724c-.014.078-.03.157-.048.237-.817 3.743-3.368 5.036-6.697 5.036h-1.694a.824.824 0 0 0-.814.695l-.867 5.495-.246 1.56a.434.434 0 0 0 .428.502h3.005a.72.72 0 0 0 .711-.606l.03-.153.564-3.575.036-.197a.72.72 0 0 1 .711-.606h.448c2.898 0 5.166-1.177 5.829-4.581.277-1.422.134-2.61-.6-3.443a2.88 2.88 0 0 0-.796-.364z"/>
+              </svg>
+              <div class="leading-tight">
+                <div class="text-sm font-extrabold tracking-tight text-white">PayPal</div>
+                <div class="text-[11px] text-slate-400">Pago directo seguro</div>
+              </div>
+            </div>
+            <!-- Binance -->
+            <div class="flex items-center gap-3 rounded-2xl border border-amber-400/25 bg-surface-900/90 px-5 py-3 shadow-sm">
+              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#F3BA2F" d="M12 2 6.8 7.2l1.92 1.92L12 5.84l3.28 3.28L17.2 7.2 12 2zm-7.2 7.2L2.88 11.12 4.8 13.04l1.92-1.92L4.8 9.2zm7.2 0-1.92 1.92L12 13.04l1.92-1.92L12 9.2zm7.2 0-1.92 1.92 1.92 1.92 1.92-1.92L19.2 9.2zm-3.92 4.56L12 17.04l-3.28-3.28-1.92 1.92L12 20.88l5.2-5.2-1.92-1.92z"/>
+              </svg>
+              <div class="leading-tight">
+                <div class="text-sm font-extrabold tracking-tight text-white">Binance</div>
+                <div class="text-[11px] text-slate-400">Binance Pay / USDT</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -871,6 +889,21 @@
               <div class="faq-inner">
                 <p class="px-5 pb-5 text-sm leading-relaxed text-slate-300">
                   Podemos hacer un par de ajustes sobre la miniatura, pero no rediseños desde cero. Por eso es muy importante enviar referencias y definir bien el estilo deseado desde el principio.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="faq-item rounded-2xl border border-white/10 bg-surface-850 transition" data-open="false">
+            <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none">
+              <span class="text-sm font-bold text-white sm:text-base">¿Qué métodos de pago aceptas?</span>
+              <span class="faq-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-bold text-brand-400">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p class="px-5 pb-5 text-sm leading-relaxed text-slate-300">
+                  Acepto pagos internacionales de forma rápida y segura a través de <strong class="text-white">PayPal</strong> y <strong class="text-white">Binance</strong> (Binance Pay / USDT).
                 </p>
               </div>
             </div>
@@ -1426,13 +1459,20 @@
     /* ---------- 4. Reveal al hacer scroll ---------- */
     function play(el) {
       el.classList.add('sm-in');
-      const done = ev => {
-        if (ev.target !== el || ev.animationName !== 'sm-arrive') return;
+      let cleaned = false;
+      const clean = () => {
+        if (cleaned) return;
+        cleaned = true;
         el.classList.remove('sm-reveal', 'sm-in');
         el.style.removeProperty('--sm-delay');
+      };
+      const done = ev => {
+        if (ev.target !== el || ev.animationName !== 'sm-arrive') return;
         el.removeEventListener('animationend', done);
+        clean();
       };
       el.addEventListener('animationend', done);
+      setTimeout(clean, 1500);
     }
     const revealIO = new IntersectionObserver(entries => {
       for (const e of entries) {
@@ -1440,7 +1480,7 @@
         revealIO.unobserve(e.target);
         play(e.target);
       }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
 
     function prepare(el, delay) {
       if (reduced.matches) return;
@@ -1617,6 +1657,8 @@
         tActive.classList.remove('sm-tilting');
         tActive.style.removeProperty('--rx');
         tActive.style.removeProperty('--ry');
+        tActive.style.removeProperty('--px');
+        tActive.style.removeProperty('--py');
       }
       tActive = null;
     }
@@ -1662,26 +1704,7 @@
       m.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', releaseMag);
-
-    /* ---------- 9. Brillo que sigue al cursor ---------- */
-    if (!reduced.matches) {
-      const glow = document.createElement('div');
-      glow.className = 'sm-cursor-glow';
-      document.body.append(glow);
-      let gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy, gFrame = 0;
-      const gTick = () => {
-        gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12;
-        glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
-        gFrame = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5 ? requestAnimationFrame(gTick) : 0;
-      };
-      document.addEventListener('pointermove', e => {
-        if (!isMouse(e)) return;
-        tx = e.clientX; ty = e.clientY;
-        glow.classList.add('sm-on');
-        if (!gFrame) gFrame = requestAnimationFrame(gTick);
-      }, { passive: true });
-      document.documentElement.addEventListener('mouseleave', () => glow.classList.remove('sm-on'));
-    }
+    addEventListener('scroll', releaseMag, { passive: true });
 
     /* ---------- 10. Antes/Después: barrido inicial + divisor que sigue al cursor ---------- */
     const ba = $('#ba-slider');
@@ -1758,71 +1781,9 @@
   <script id="saft-acabados-js">
   (() => {
     'use strict';
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
-    /* ---------- 1. Estela de resplandor azul que deja el cursor ---------- */
-    if (!reduced.matches) {
-      const cv = document.createElement('canvas');
-      cv.className = 'sm-trail';
-      cv.setAttribute('aria-hidden', 'true');
-      document.body.append(cv);
-      const ctx = cv.getContext('2d');
-      let dpr = 1, W = 0, H = 0;
-      const resize = () => {
-        dpr = Math.min(2, devicePixelRatio || 1);
-        W = innerWidth; H = innerHeight;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resize();
-      addEventListener('resize', resize);
-
-      const LIFE = 750;              // ms que dura cada punto del rastro
-      const pts = [];
-      let lastX = null, lastY = null, frame = 0;
-
-      function add(x, y, now) {
-        if (lastX !== null) {
-          const dx = x - lastX, dy = y - lastY;
-          const dist = Math.hypot(dx, dy);
-          const steps = Math.min(24, Math.floor(dist / 7));
-          for (let i = 1; i <= steps; i++) pts.push({ x: lastX + dx * i / steps, y: lastY + dy * i / steps, t: now, v: Math.min(1, dist / 60) });
-        }
-        pts.push({ x, y, t: now, v: 0.4 });
-        lastX = x; lastY = y;
-        if (pts.length > 400) pts.splice(0, pts.length - 400);
-      }
-
-      function draw(now) {
-        ctx.clearRect(0, 0, W, H);
-        ctx.globalCompositeOperation = 'lighter';
-        while (pts.length && now - pts[0].t > LIFE) pts.shift();
-        for (const p of pts) {
-          const life = 1 - (now - p.t) / LIFE;          // 1 -> 0
-          const r = 10 + 34 * life * (0.6 + p.v * 0.6);
-          const a = 0.16 * life * life;
-          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-          g.addColorStop(0, `rgba(120,205,255,${a * 1.6})`);
-          g.addColorStop(0.35, `rgba(21,154,240,${a})`);
-          g.addColorStop(1, 'rgba(21,154,240,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-        }
-        frame = pts.length ? requestAnimationFrame(draw) : 0;
-        if (!frame) ctx.clearRect(0, 0, W, H);
-      }
-
-      document.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse' || !fine.matches) return;
-        add(e.clientX, e.clientY, performance.now());
-        if (!frame) frame = requestAnimationFrame(draw);
-      }, { passive: true });
-      document.documentElement.addEventListener('mouseleave', () => { lastX = lastY = null; });
-    }
-
-    /* ---------- 2. Palabras que se seleccionan en azul al pasar el cursor ---------- */
-    const SKIP = 'a, button, [data-open-id], #portfolio-grid, #lightbox, #chat-panel, svg, script, style, .sm-w';
+    /* ---------- Palabras que se seleccionan en azul al pasar el cursor ---------- */
+    const SKIP = 'a, button, [data-open-id], #portfolio-grid, #lightbox, #chat-panel, svg, script, style, .sm-w, .no-hw';
     const targets = document.querySelectorAll('main :is(h2, h3, p, li), footer span');
     targets.forEach(el => {
       if (el.closest(SKIP)) return;
